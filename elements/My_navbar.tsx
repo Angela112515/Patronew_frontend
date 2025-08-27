@@ -37,7 +37,7 @@ const My_navbar = () => {
                   <ul className="bg-white shadow-lg rounded-lg p-2 mt-2 w-48 border border-blue-100">
                     <li>
                       <Link href="/Scolaire_enfant" className="hover:bg-blue-100 rounded-md px-2 py-1 block">
-                        Patroniers
+                        Patronnés
                       </Link>
                     </li>
                     <li>
@@ -63,7 +63,7 @@ const My_navbar = () => {
                   <ul className="bg-white shadow-lg rounded-lg p-2 mt-2 w-48 border border-blue-100">
                     <li>
                       <Link href="/Vacance_enfant" className="hover:bg-blue-100 rounded-md px-2 py-1 block">
-                        Patroniers
+                        Patronnés
                       </Link>
                     </li>
                     <li>
@@ -79,6 +79,29 @@ const My_navbar = () => {
                   </ul>
                 </details>
               </li>
+
+              {/* Statistiques*/}
+              <li>
+                <details>
+                  <summary className="cursor-pointer hover:text-blue-900 hover:bg-blue-100 rounded-lg transition-all">
+                    Statistiques
+                  </summary>
+                  <ul className="bg-white shadow-lg rounded-lg p-2 mt-2 w-48 border border-blue-100">
+                    <li>
+                      <Link href="/Statistique_scolaire" className="hover:bg-blue-100 rounded-md px-2 py-1 block">
+                        Patro scolaire
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/Statistique_vacance" className="hover:bg-blue-100 rounded-md px-2 py-1 block">
+                        Patro Vacance
+                      </Link>
+                    </li>
+                    
+                  </ul>
+                </details>
+              </li>
+
             </ul>
           </div>
         </div>
