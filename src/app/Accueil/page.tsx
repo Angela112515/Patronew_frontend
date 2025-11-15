@@ -2,11 +2,13 @@
 import React from 'react';
 import Image from "next/image";
 import Footer from '../../../elements/Footer';
+import Link from "next/link";
+
 
 const Accueil = () => {
   return (
     <div className="flex flex-col min-h-screen"> 
-      <main className="bg-gradient-to-br from-blue-50 via-white to-blue-100 pt-20">
+  <main className="bg-gradient-to-br from-blue-50 via-white to-blue-100 pt-20 pb-0">
         {/* Hero Section */}
         <section className="container mx-auto px-4 py-16 md:py-24">
           <div className="flex flex-col md:flex-row items-center justify-between gap-10">
@@ -16,26 +18,30 @@ const Accueil = () => {
               </h1>
               <p className="text-lg md:text-xl text-gray-700 leading-relaxed">
                 Bienvenue sur le site web dédié à la gestion des activités du Patro St Charles Lwanga. 
-                Découvrez nos outils pour optimiser l'organisation de vos événements.
+                Cet outils nous aide au suivi et à l'analyse des activités ainsi que des membres du patro.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-all duration-300 transform hover:-translate-y-1 shadow-lg hover:shadow-xl">
-                  Nos Objectifs
-                </button>
-                <button className="px-6 py-3 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 font-medium rounded-lg transition-all duration-300">
-                  Guide d'utilisation
-                </button>
+                <a href="#objectifs">
+  <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-all duration-300 transform hover:-translate-y-1 shadow-lg hover:shadow-xl">
+    Nos Objectifs
+  </button>
+</a>
+<Link href="/Guide">
+  <button className="px-6 py-3 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 font-medium rounded-lg transition-all duration-300">
+    Guide d&apos;utilisation
+  </button>
+</Link>
               </div>
             </div>
             <div className="md:w-1/2 flex justify-center">
               <div className="relative">
-                <div className="absolute -inset-4 bg-blue-200 rounded-2xl rotate-3 opacity-50"></div>
-                <div className="absolute -inset-2 bg-blue-100 rounded-2xl -rotate-3 opacity-50"></div>
+                <div className="absolute -inset-4 bg-blue-200 rounded-2xl rotate-3 opacity-60"></div>
+                <div className="absolute -inset-2 bg-blue-100 rounded-2xl -rotate-3 opacity-60"></div>
                 <Image 
-                  src="/patro.png" 
+                  src="/im_patro.jpg" 
                   alt="Patro Logo" 
-                  width={600} 
-                  height={600}
+                  width={400} 
+                  height={400}
                   className="relative hover:scale-105 transition-transform duration-300 rounded-lg shadow-xl"
                 />
               </div>
@@ -44,7 +50,7 @@ const Accueil = () => {
         </section>
 
         {/* Section Objectifs */}
-        <section className="container mx-auto px-4 py-12 md:py-16"> 
+        <section id="objectifs" className="container mx-auto px-4 py-12 md:py-16"> 
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-blue-900 mb-4">Nos Objectifs</h2>
             <div className="w-20 h-1 bg-blue-600 mx-auto"></div>
@@ -85,8 +91,30 @@ const Accueil = () => {
             </div>
           </div>
         </section>
-      </main>
 
+        {/* Section Logo RSV + Description */}
+  <section className="container mx-auto px-4 pt-12 md:pt-16 pb-0 md:pb-0 flex flex-col md:flex-row items-center gap-10">
+          <div className="md:w-1/3 flex justify-center">
+            <Image
+              src="/logo_RSV.jpg"
+              alt="Logo RSV"
+              width={400}
+              height={400}
+              className="rounded-2xl shadow-lg bg-white p-4"
+            />
+          </div>
+          <div className="md:w-2/3 text-center md:text-left">
+            <h2 className="text-2xl md:text-3xl font-bold text-blue-900 mb-0">Un centre des RSV</h2>
+            <p className="text-lg text-gray-700 max-w-2xl mb-0">
+              Le patro St Charles Lwanga est une oeuvre des <span className="font-semibold text-blue-600"> Religieux de Saint Vincent de Paul (RSV)</span>. 
+              Ce centre a été mis en place pour accueillir et éduquer les enfants selon les valeurs chrétiennes tout en s'amusant.
+            </p>
+          </div>
+        </section>
+
+        
+      </main>
+<Footer /> 
     </div>
   );
 };

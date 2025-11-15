@@ -1,9 +1,109 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useRouter, useParams } from 'next/navigation';
-import DetailsPopupForm from '../../../../elements/DetailsPopupFormProps';
+// Champs stylisés pour le formulaire popup (définis tout en haut pour éviter l'erreur d'ordre)
+
+type InputFieldProps = {
+  icon: string;
+  label: string;
+  name: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+};
+const InputField: React.FC<InputFieldProps> = ({ icon, label, name, value, onChange }) => (
+  <div className="flex flex-col gap-1">
+    <label className="text-sm font-semibold text-sky-700 flex items-center gap-2 mb-1">
+      <FieldIcon icon={icon} /> {label}
+    </label>
+    <input
+      name={name}
+      value={value}
+      onChange={onChange}
+      className="w-full border-2 border-sky-100 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition-all bg-sky-50/50 text-gray-800 placeholder-gray-400 shadow-sm"
+      autoComplete="off"
+    />
+  </div>
+);
+
+type CheckboxFieldProps = {
+  label: string;
+  name: string;
+  checked: boolean;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  color: string;
+};
+const CheckboxField: React.FC<CheckboxFieldProps> = ({ label, name, checked, onChange, color }) => (
+  <label className={`flex items-center gap-2 font-medium text-${color}-700 bg-${color}-50/60 px-3 py-2 rounded-lg border border-${color}-200 shadow-sm cursor-pointer transition-all`}>
+    <input
+      type="checkbox"
+      name={name}
+      checked={checked}
+      onChange={onChange}
+      className={`accent-${color}-500 w-5 h-5 rounded focus:ring-2 focus:ring-${color}-400 transition-all`}
+    />
+    {label}
+  </label>
+);
+
+type FieldIconProps = { icon: string };
+const FieldIcon: React.FC<FieldIconProps> = ({ icon }) => {
+  switch (icon) {
+    case 'home':
+      return (
+        <svg className="h-5 w-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7m-9 2v6a2 2 0 002 2h2a2 2 0 002-2v-6m-6 0h6" /></svg>
+      );
+    case 'map':
+      return (
+        <svg className="h-5 w-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A2 2 0 013 15.382V5.618a2 2 0 011.553-1.894l5.447-2.724a2 2 0 011.894 0l5.447 2.724A2 2 0 0121 5.618v9.764a2 2 0 01-1.553 1.894L15 20m-6 0v-8" /></svg>
+      );
+    case 'road':
+      return (
+        <svg className="h-5 w-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 3v18M18 3v18M6 9h12M6 15h12" /></svg>
+      );
+    case 'hashtag':
+      return (
+        <svg className="h-5 w-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 10h10M7 14h10M9 3v18M15 3v18" /></svg>
+      );
+    case 'user':
+      return (
+        <svg className="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5.121 17.804A9 9 0 1112 21a9 9 0 01-6.879-3.196z" /></svg>
+      );
+    case 'briefcase':
+      return (
+        <svg className="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m2 0a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v3a2 2 0 002 2m10 0v6a2 2 0 01-2 2H7a2 2 0 01-2-2v-6" /></svg>
+      );
+    case 'phone':
+      return (
+        <svg className="h-5 w-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm0 8a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2zm8-8a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zm0 8a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2zm8-8a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zm0 8a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+      );
+    case 'school':
+      return (
+        <svg className="h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+      );
+    case 'book':
+      return (
+        <svg className="h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 20h9" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4h9" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6v14a2 2 0 002 2h12a2 2 0 002-2V6" /></svg>
+      );
+    case 'star':
+      return (
+        <svg className="h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l2.286 7.07a1 1 0 00.95.69h7.451c.969 0 1.371 1.24.588 1.81l-6.034 4.386a1 1 0 00-.364 1.118l2.286 7.07c.3.921-.755 1.688-1.54 1.118l-6.034-4.386a1 1 0 00-1.176 0l-6.034 4.386c-.784.57-1.838-.197-1.54-1.118l2.286-7.07a1 1 0 00-.364-1.118L2.025 12.497c-.783-.57-.38-1.81.588-1.81h7.451a1 1 0 00.95-.69l2.286-7.07z" /></svg>
+      );
+    case 'award':
+      return (
+        <svg className="h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 10c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" /></svg>
+      );
+    case 'users':
+      return (
+        <svg className="h-5 w-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m9-4a4 4 0 10-8 0 4 4 0 008 0zm6 4v2a2 2 0 01-2 2h-4a2 2 0 01-2-2v-2a2 2 0 012-2h4a2 2 0 012 2z" /></svg>
+      );
+    default:
+      return null;
+  }
+};
+
+
 
 interface Student {
   id: number;
@@ -28,6 +128,22 @@ interface Student {
   portfolio: string;
   realisation: string;
   photo?: string;
+  nombre_presences?: number;
+  nombre_presences_total?: number;
+  nom_tuteur?: string;
+  prenom_tuteur?: string;
+  contact_tuteur?: string;
+  nom_tutrice?: string;
+  prenom_tutrice?: string;
+  contact_tutrice?: string;
+  communaute?: string;
+  est_catechumene?: boolean;
+  est_bapteme?: boolean;
+  est_premiere_communion?: boolean;
+  est_confirmation?: boolean;
+  annee_bapteme?: string;
+  annee_premiere_communion?: string;
+  annee_confirmation?: string;
 }
 
 interface DetailFormData {
@@ -44,75 +160,402 @@ interface DetailFormData {
   classe: string;
   portfolio: string;
   realisation: string;
+  nom_tuteur: string;
+  prenom_tuteur: string;
+  contact_tuteur: string;
+  nom_tutrice: string;
+  prenom_tutrice: string;
+  contact_tutrice: string;
+  communaute: string;
+  est_catechumene: boolean;
+  est_bapteme: boolean;
+  est_premiere_communion: boolean;
+  est_confirmation: boolean;
+  nombre_presences: string;
+  nombre_presences_total: string;
 }
 
-// ✅ Upload d'image stylisé
-const ImageUpload = ({ studentId, currentPhoto, onPhotoUpdate }: { 
-  studentId: number, 
-  currentPhoto?: string,
-  onPhotoUpdate: (photoUrl: string) => void 
+interface ImageUploadProps {
+  studentId: number;
+  currentPhoto?: string;
+  nom?: string;
+  prenom?: string;
+  onPhotoUpdate: (photo: string) => void;
+}
+
+const ImageUpload: React.FC<ImageUploadProps> = ({
+  studentId,
+  currentPhoto,
+  nom,
+  prenom,
+  onPhotoUpdate
 }) => {
+  const [uploading, setUploading] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState<string>('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string>('');
+
+  // Charger la photo depuis l'API lors de l'initialisation
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchPhoto = async () => {
+      if (!studentId) {
+        setLoading(false);
+        return;
+      }
+
+      console.log('========== FETCH PHOTO DEBUG ==========');
+      console.log('Fetching photo for studentId:', studentId);
+      setLoading(true);
+      setError('');
+
+      try {
+        const url = `http://localhost:4400/api/photos/${studentId}`;
+        console.log('Requesting:', url);
+
+        const res = await axios.get(url);
+        console.log('Response:', res.data);
+
+        if (isMounted && res.data.success && res.data.publicUrl) {
+          console.log('Photo URL reçue:', res.data.publicUrl);
+
+          // Tester si l'URL est accessible
+          const img = new Image();
+          img.onload = () => {
+            console.log('✅ Image chargée avec succès');
+            if (isMounted) {
+              setPhotoUrl(res.data.publicUrl);
+              onPhotoUpdate(res.data.publicUrl);
+              setError('');
+            }
+          };
+          img.onerror = (e) => {
+            console.error('❌ Erreur de chargement de l\'image:', e);
+            console.error('URL qui a échoué:', res.data.publicUrl);
+            if (isMounted) {
+              setError('Image inaccessible');
+              setPhotoUrl('');
+              onPhotoUpdate('');
+            }
+          };
+          img.src = res.data.publicUrl;
+        }
+      } catch (err: any) {
+        console.log('Erreur API ou pas de photo:', err.response?.status);
+        if (isMounted) {
+          if (err.response?.status === 404) {
+            console.log('Aucune photo trouvée (404) - Affichage des initiales');
+            setError('');
+          } else {
+            console.error('Erreur lors de la récupération:', err);
+            setError('Erreur de chargement');
+          }
+          setPhotoUrl('');
+          onPhotoUpdate('');
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+      console.log('=======================================');
+    };
+
+    fetchPhoto();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [studentId]);
+
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('Veuillez sélectionner une image valide');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('La taille du fichier ne doit pas dépasser 5MB');
+      return;
+    }
+
+    setUploading(true);
+    setError('');
+
     try {
       const formData = new FormData();
       formData.append('photo', file);
       formData.append('enfant_id', studentId.toString());
-      
-      console.log('Uploading photo for student:', studentId);
-      
+
+      console.log('========== UPLOAD PHOTO DEBUG ==========');
+      console.log('Envoi de la photo pour enfant_id:', studentId);
+      console.log('Taille du fichier:', file.size, 'bytes');
+      console.log('Type:', file.type);
+
       const response = await axios.post(
         'http://localhost:4400/api/upload-photo',
         formData,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            'Accept': 'application/json'
+          },
+          timeout: 15000
+        }
       );
 
-      if (response.data.success) {
-        // Get the photo URL from the response
-        const photoUrl = response.data.photoUrl;
-        onPhotoUpdate(photoUrl);
-        console.log('Photo uploaded successfully:', photoUrl);
+      console.log('Réponse upload:', response.data);
+      console.log('========================================');
+
+      if (response.data.success && response.data.publicUrl) {
+        const newUrl = response.data.publicUrl;
+
+        // Vérifier que l'image est bien accessible avant de l'afficher
+        const img = new Image();
+        img.onload = () => {
+          console.log('✅ Nouvelle image uploadée et accessible');
+          setPhotoUrl(newUrl);
+          onPhotoUpdate(newUrl);
+          setError('');
+          alert('Photo téléchargée avec succès !');
+        };
+        img.onerror = () => {
+          console.error('❌ Image uploadée mais inaccessible');
+          setError('Image uploadée mais inaccessible');
+          alert('Photo uploadée mais problème d\'affichage. Vérifiez les permissions du bucket Supabase.');
+        };
+        img.src = newUrl;
+      } else {
+        throw new Error(response.data.message || 'Erreur lors du téléchargement');
       }
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      alert('Erreur lors du téléchargement de l\'image');
+    } catch (error: any) {
+      console.error('========== ERREUR UPLOAD ==========');
+      console.error('Erreur complète:', error);
+      console.error('Response:', error?.response?.data);
+      console.error('===================================');
+
+      const errorMessage = error?.response?.data?.message
+        || error?.message
+        || 'Erreur lors du téléchargement de l\'image';
+      setError(errorMessage);
+      alert(errorMessage);
+    } finally {
+      setUploading(false);
+      e.target.value = '';
     }
+  };
+
+  const handleDeletePhoto = async () => {
+    if (!window.confirm('Êtes-vous sûr de vouloir supprimer cette photo ?')) return;
+
+    try {
+      console.log('========== DELETE PHOTO DEBUG ==========');
+      console.log('Suppression pour studentId:', studentId);
+
+      const response = await axios.delete(`http://localhost:4400/api/photos/${studentId}`);
+
+      console.log('Réponse suppression:', response.data);
+      console.log('========================================');
+
+      if (response.data.success) {
+        setPhotoUrl('');
+        onPhotoUpdate('');
+        setError('');
+        alert('Photo supprimée avec succès');
+      }
+    } catch (error: any) {
+      console.error('Erreur lors de la suppression:', error);
+      setError('Erreur de suppression');
+      alert(error?.response?.data?.message || 'Erreur lors de la suppression de la photo');
+    }
+  };
+
+  const getInitials = (nom?: string, prenom?: string) => {
+    if (!nom && !prenom) return '?';
+    const n = nom?.[0]?.toUpperCase() || '';
+    const p = prenom?.[0]?.toUpperCase() || '';
+    return `${p}${n}`;
   };
 
   return (
     <div className="flex items-center gap-6 mb-6">
-      <div className="w-28 h-28 relative rounded-full overflow-hidden shadow-md border-2 border-sky-200">
-        {currentPhoto ? (
+      <div className="w-28 h-28 relative rounded-full overflow-hidden shadow-md border-2 border-sky-200 flex items-center justify-center bg-gray-100 text-gray-700 text-xl font-semibold">
+        {loading ? (
+          <div className="flex flex-col items-center gap-2">
+            <div className="w-8 h-8 border-4 border-sky-400 border-t-transparent rounded-full animate-spin"></div>
+            <span className="text-xs text-gray-500">Chargement...</span>
+          </div>
+        ) : error ? (
+          <div className="flex flex-col items-center gap-1 text-center p-2">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span className="text-xs text-red-500">{error}</span>
+          </div>
+        ) : photoUrl ? (
           <img
-            src={`http://localhost:4400/api/photos/${studentId}`}
-            alt="Photo"
+            src={photoUrl}
+            alt="Photo du patronné"
             className="w-full h-full object-cover"
+            onError={(e) => {
+              console.error('❌ Erreur de chargement de l\'image dans le render');
+              console.error('URL:', photoUrl);
+              console.error('Vérifiez:');
+              console.error('1. Le bucket Supabase "images" existe');
+              console.error('2. Le bucket est PUBLIC');
+              console.error('3. L\'URL est correcte');
+              setPhotoUrl('');
+              setError('Image non accessible');
+            }}
+            onLoad={() => {
+              console.log('✅ Image affichée avec succès');
+            }}
           />
         ) : (
-          <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-400">
-            Pas de photo
+          <span>{getInitials(nom, prenom)}</span>
+        )}
+
+        {uploading && (
+          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+            <div className="flex flex-col items-center gap-2">
+              <div className="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+              <span className="text-xs text-white">Upload...</span>
+            </div>
           </div>
         )}
       </div>
+
       <div className="flex flex-col gap-2">
-        <label className="cursor-pointer bg-sky-400 hover:bg-sky-500 text-white px-4 py-2 rounded-lg shadow-sm transition">
-          <span>Changer la photo</span>
+        <label className={`cursor-pointer bg-sky-400 hover:bg-sky-500 text-white px-4 py-2 rounded-lg shadow-sm transition ${uploading || loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
+          <span>{uploading ? 'Téléchargement...' : photoUrl ? 'Changer la photo' : 'Ajouter une photo'}</span>
           <input
             type="file"
             className="hidden"
             accept="image/*"
             onChange={handleImageUpload}
+            disabled={uploading || loading}
           />
         </label>
-        {currentPhoto && (
-          <button
-            onClick={() => onPhotoUpdate('')}
-            className="bg-rose-400 hover:bg-rose-500 text-white px-4 py-2 rounded-lg shadow-sm transition"
-          >
-            Supprimer la photo
-          </button>
+
+        
+
+        {error && (
+          <div className="text-xs text-red-500 mt-1">
+            {error}
+          </div>
         )}
+      </div>
+    </div>
+  );
+};
+
+interface DetailsPopupFormProps {
+  isOpen: boolean;
+  onClose: () => void;
+  formData: DetailFormData;
+  handleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  handleSubmit: (e: React.FormEvent) => void;
+  religion?: string;
+}
+
+const DetailsPopupForm = ({ isOpen, onClose, formData, handleChange, handleSubmit, religion }: DetailsPopupFormProps) => {
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border-2 border-sky-100 animate-fadeIn">
+        <div className="sticky top-0 bg-gradient-to-r from-sky-600 to-blue-700 p-8 rounded-t-3xl flex justify-between items-center shadow-md">
+          <div className="flex items-center gap-4">
+            <div className="bg-white/20 rounded-full p-2">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            </div>
+            <h2 className="text-3xl font-extrabold text-white tracking-wide drop-shadow-lg">Modifier les détails</h2>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-white hover:bg-white/20 rounded-full p-3 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white"
+            aria-label="Fermer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <form className="p-8 space-y-8" onSubmit={handleSubmit}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-4">
+              <h3 className="text-lg font-bold text-sky-700 flex items-center gap-2 mb-2">
+                <span className="w-2 h-2 bg-sky-500 rounded-full"></span> Adresse
+              </h3>
+              <InputField icon="home" label="Domicile" name="domicile" value={formData.domicile} onChange={handleChange} />
+              <InputField icon="map" label="Quartier" name="quartier" value={formData.quartier} onChange={handleChange} />
+              <InputField icon="road" label="Rue" name="rue" value={formData.rue} onChange={handleChange} />
+              <InputField icon="hashtag" label="Lot" name="lot" value={formData.lot} onChange={handleChange} />
+            </div>
+            <div className="space-y-4">
+              <h3 className="text-lg font-bold text-blue-700 flex items-center gap-2 mb-2">
+                <span className="w-2 h-2 bg-blue-500 rounded-full"></span> Parents
+              </h3>
+              <InputField icon="user" label="Nom du père" name="nom_pere" value={formData.nom_pere} onChange={handleChange} />
+              <InputField icon="briefcase" label="Profession du père" name="profession_pere" value={formData.profession_pere} onChange={handleChange} />
+              <InputField icon="user" label="Nom de la mère" name="nom_mere" value={formData.nom_mere} onChange={handleChange} />
+              <InputField icon="briefcase" label="Profession de la mère" name="profession_mere" value={formData.profession_mere} onChange={handleChange} />
+              <InputField icon="phone" label="Contact d'urgence" name="personne_urgence" value={formData.personne_urgence} onChange={handleChange} />
+            </div>
+            <div className="space-y-4">
+              <h3 className="text-lg font-bold text-green-700 flex items-center gap-2 mb-2">
+                <span className="w-2 h-2 bg-green-500 rounded-full"></span> Tuteur / Tutrice
+              </h3>
+              <InputField icon="user" label="Nom du tuteur" name="nom_tuteur" value={formData.nom_tuteur} onChange={handleChange} />
+              <InputField icon="user" label="Prénom du tuteur" name="prenom_tuteur" value={formData.prenom_tuteur} onChange={handleChange} />
+              <InputField icon="phone" label="Contact du tuteur" name="contact_tuteur" value={formData.contact_tuteur} onChange={handleChange} />
+              <InputField icon="user" label="Nom de la tutrice" name="nom_tutrice" value={formData.nom_tutrice} onChange={handleChange} />
+              <InputField icon="user" label="Prénom de la tutrice" name="prenom_tutrice" value={formData.prenom_tutrice} onChange={handleChange} />
+              <InputField icon="phone" label="Contact de la tutrice" name="contact_tutrice" value={formData.contact_tutrice} onChange={handleChange} />
+            </div>
+            <div className="space-y-4">
+              <h3 className="text-lg font-bold text-amber-700 flex items-center gap-2 mb-2">
+                <span className="w-2 h-2 bg-amber-500 rounded-full"></span> Scolarité & Réalisations
+              </h3>
+              <InputField icon="school" label="École" name="ecole" value={formData.ecole} onChange={handleChange} />
+              <InputField icon="book" label="Classe" name="classe" value={formData.classe} onChange={handleChange} />
+              <InputField icon="star" label="Portfolio" name="portfolio" value={formData.portfolio} onChange={handleChange} />
+              <InputField icon="award" label="Réalisations" name="realisation" value={formData.realisation} onChange={handleChange} />
+            </div>
+            <div className="space-y-4 md:col-span-2">
+              <h3 className="text-lg font-bold text-sky-700 flex items-center gap-2 mb-2">
+                <span className="w-2 h-2 bg-sky-500 rounded-full"></span> Présences
+              </h3>
+              <div className="flex flex-col md:flex-row gap-4">
+                <InputField icon="star" label="Nombre de présences" name="nombre_presences" value={formData.nombre_presences} onChange={handleChange} />
+                <InputField icon="star" label="Nombre de présence total" name="nombre_presences_total" value={formData.nombre_presences_total} onChange={handleChange} />
+              </div>
+            </div>
+            {religion && religion.toLowerCase() === "chrétien catholique" && (
+              <div className="space-y-4 md:col-span-2">
+                <h3 className="text-lg font-bold text-purple-700 flex items-center gap-2 mb-2">
+                  <span className="w-2 h-2 bg-purple-500 rounded-full"></span> Informations religieuses
+                </h3>
+                <InputField icon="users" label="Communauté" name="communaute" value={formData.communaute} onChange={handleChange} />
+                <div className="flex flex-wrap gap-6 mt-2">
+                  <CheckboxField label="Catéchumène" name="est_catechumene" checked={formData.est_catechumene} onChange={handleChange} color="sky" />
+                  <CheckboxField label="Baptême" name="est_bapteme" checked={formData.est_bapteme} onChange={handleChange} color="blue" />
+                  <CheckboxField label="1ère communion" name="est_premiere_communion" checked={formData.est_premiere_communion} onChange={handleChange} color="amber" />
+                  <CheckboxField label="Confirmation" name="est_confirmation" checked={formData.est_confirmation} onChange={handleChange} color="purple" />
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="flex justify-end mt-8 gap-4">
+            <button type="button" onClick={onClose} className="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg font-semibold shadow hover:bg-gray-300 transition-all">Annuler</button>
+            <button type="submit" className="bg-gradient-to-r from-sky-500 to-blue-600 text-white px-8 py-2 rounded-lg font-bold shadow hover:from-sky-600 hover:to-blue-700 transition-all">Enregistrer</button>
+          </div>
+        </form>
       </div>
     </div>
   );
@@ -123,33 +566,56 @@ export default function DetailPage() {
   const params = useParams();
   const [student, setStudent] = useState<Student | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState<DetailFormData>({
     domicile: '', quartier: '', rue: '', lot: '',
     nom_pere: '', profession_pere: '', nom_mere: '', profession_mere: '',
-    personne_urgence: '', ecole: '', classe: '', portfolio: '', realisation: ''
+    personne_urgence: '', ecole: '', classe: '', portfolio: '', realisation: '',
+    nom_tuteur: '', prenom_tuteur: '', contact_tuteur: '',
+    nom_tutrice: '', prenom_tutrice: '', contact_tutrice: '',
+    communaute: '', est_catechumene: false, est_bapteme: false,
+    est_premiere_communion: false, est_confirmation: false,
+    nombre_presences: '',
+    nombre_presences_total: ''
   });
 
+  // Fonction simplifiée pour gérer la mise à jour de la photo
   const handlePhotoUpdate = (photoUrl: string) => {
-    setStudent(prev => prev ? { ...prev, photo: photoUrl } : null);
+    setStudent(prev => {
+      if (!prev) return null;
+      return { ...prev, photo: photoUrl };
+    });
   };
 
   useEffect(() => {
     const fetchStudent = async () => {
       try {
+        setError(null);
         const response = await axios.get(`http://localhost:4400/api/enfant/${params.id}`);
+
         if (response.data.success && response.data.enfant) {
           const studentData = response.data.enfant;
+
+          // Récupérer la photo de l'enfant depuis Storage
           try {
-            const photoResponse = await axios.get(`http://localhost:4400/api/photos/${params.id}`);
-            if (photoResponse.status === 200) {
-              studentData.photo = `http://localhost:4400/api/photos/${params.id}`;
+            const photoResponse = await axios.get(
+              `http://localhost:4400/api/photos/${params.id}`
+            );
+
+            if (photoResponse.data.success && photoResponse.data.publicUrl) {
+              // Utiliser l'URL publique du Storage
+              studentData.photo = photoResponse.data.publicUrl;
+            } else {
+              studentData.photo = '';
             }
           } catch (photoError) {
-            console.log('No photo found for student');
+            console.log('Pas de photo disponible pour cet enfant');
             studentData.photo = '';
           }
+
           setStudent(studentData);
+
           setFormData({
             domicile: studentData.domicile ?? '',
             quartier: studentData.quartier ?? '',
@@ -163,21 +629,41 @@ export default function DetailPage() {
             ecole: studentData.ecole ?? '',
             classe: studentData.classe ?? '',
             portfolio: studentData.portfolio ?? '',
-            realisation: studentData.realisation ?? ''
+            realisation: studentData.realisation ?? '',
+            nom_tuteur: studentData.nom_tuteur ?? '',
+            prenom_tuteur: studentData.prenom_tuteur ?? '',
+            contact_tuteur: studentData.contact_tuteur ?? '',
+            nom_tutrice: studentData.nom_tutrice ?? '',
+            prenom_tutrice: studentData.prenom_tutrice ?? '',
+            contact_tutrice: studentData.contact_tutrice ?? '',
+            communaute: studentData.communaute ?? '',
+            est_catechumene: !!studentData.est_catechumene,
+            est_bapteme: !!studentData.est_bapteme,
+            est_premiere_communion: !!studentData.est_premiere_communion,
+            est_confirmation: !!studentData.est_confirmation,
+            nombre_presences: studentData.nombre_presences?.toString() ?? '',
+            nombre_presences_total: studentData.nombre_presences_total?.toString() ?? ''
           });
+        } else {
+          setError('Aucun élève trouvé.');
         }
       } catch (error) {
+        setError('Erreur lors du chargement des données.');
         console.error('Erreur:', error);
       } finally {
         setLoading(false);
       }
     };
+
     if (params.id) fetchStudent();
   }, [params.id]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target as HTMLInputElement;
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -200,98 +686,236 @@ export default function DetailPage() {
     }
   };
 
-  if (loading) return <div className="p-8 text-sky-600">Chargement...</div>;
+  if (loading) return <div className="p-8 text-center text-lg font-semibold">Chargement...</div>;
+  if (error) return <div className="p-8 text-center text-lg font-semibold text-rose-600">{error}</div>;
 
   return (
-    <div className="p-6 bg-gradient-to-b from-sky-50 via-gray-50 to-rose-50 min-h-screen">
-      <div className="flex justify-between items-center mb-6">
-        <button
-          onClick={() => router.back()}
-          className="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-lg shadow-sm transition"
-        >
-          Retour
-        </button>
-        <button
-          onClick={() => setShowForm(true)}
-          className="bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-lg shadow-sm transition"
-        >
-          {student?.domicile ? 'Modifier les détails' : 'Ajouter des détails'}
-        </button>
-      </div>
-
-      <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
-        <h1 className="text-2xl font-bold mb-6 text-sky-700">
-          Détails du patronné - {student?.prenom} {student?.nom}
-        </h1>
-
-        {student && (
-          <ImageUpload
-            studentId={student.id}
-            currentPhoto={student.photo}
-            onPhotoUpdate={handlePhotoUpdate}
-          />
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <CardSection title="Informations de base">
-            <InfoField label="Année" value={student?.annee} />
-            <InfoField label="Nom" value={student?.nom} />
-            <InfoField label="Prénom" value={student?.prenom} />
-            <InfoField label="Naissance" value={student?.naissance} />
-            <InfoField label="Section" value={student?.section} />
-            <InfoField label="Sexe" value={student?.sexe} />
-            <InfoField label="Religion" value={student?.religion} />
-          </CardSection>
-
-          <CardSection title="Adresse">
-            <InfoField label="Domicile" value={student?.domicile} />
-            <InfoField label="Quartier" value={student?.quartier} />
-            <InfoField label="Rue" value={student?.rue} />
-            <InfoField label="Lot" value={student?.lot} />
-          </CardSection>
-
-          <CardSection title="Parents">
-            <InfoField label="Nom du père" value={student?.nom_pere} />
-            <InfoField label="Profession du père" value={student?.profession_pere} />
-            <InfoField label="Nom de la mère" value={student?.nom_mere} />
-            <InfoField label="Profession de la mère" value={student?.profession_mere} />
-            <InfoField label="Contact d'urgence" value={student?.personne_urgence} />
-          </CardSection>
-
-          <CardSection title="Scolarité">
-            <InfoField label="École" value={student?.ecole} />
-            <InfoField label="Classe" value={student?.classe} />
-          </CardSection>
-
-          <CardSection title="Réalisations" full>
-            <InfoField label="Portfolio" value={student?.portfolio} />
-            <InfoField label="Réalisations" value={student?.realisation} />
-          </CardSection>
+    <div className="p-8 bg-gradient-to-br from-blue-50 via-sky-25 to-blue-100 min-h-screen">
+      <div className="">
+        <div className="flex justify-between items-center mb-8">
+          <div className="flex gap-4">
+            <button
+              onClick={() => router.back()}
+              className="bg-gray-500 text-white hover:bg-gray-600 px-6 py-3 rounded-xl shadow-lg transition-all duration-200 transform hover:scale-105 flex items-center gap-3 font-medium"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z" clipRule="evenodd" />
+              </svg>
+              Retour
+            </button>
+            
+          </div>
+          <button
+            onClick={() => setShowForm(true)}
+            className="bg-sky-500 text-white hover:bg-sky-600 px-6 py-3 rounded-xl shadow-lg transition-all duration-200 transform hover:scale-105 flex items-center gap-3 font-medium"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            {student?.domicile ? 'Modifier les détails' : 'Ajouter des détails'}
+          </button>
         </div>
-      </div>
 
-      <DetailsPopupForm
-        isOpen={showForm}
-        onClose={() => setShowForm(false)}
-        formData={formData}
-        handleChange={handleChange}
-        handleSubmit={handleSubmit}
-      />
+        <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-sky-100">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold bg-gradient-to-r from-sky-600 to-blue-700 bg-clip-text text-transparent mb-2">
+              Détails du patronné
+            </h1>
+            <p className="text-xl text-sky-600 font-semibold">
+              {student?.prenom} {student?.nom}
+            </p>
+            <div className="w-24 h-1 bg-gradient-to-r from-sky-400 to-blue-500 mx-auto mt-4 rounded-full"></div>
+          </div>
+
+          {student && (
+  <ImageUpload
+    studentId={student.id}
+    currentPhoto={student.photo}
+    nom={student.nom}
+    prenom={student.prenom}
+    onPhotoUpdate={handlePhotoUpdate}
+  />
+)}
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <CardSection title="Informations de base">
+              <InfoField label="Année" value={student?.annee} />
+              <InfoField label="Nom" value={student?.nom} />
+              <InfoField label="Prénom" value={student?.prenom} />
+              <InfoField label="Naissance" value={student?.naissance} />
+              <InfoField label="Section" value={student?.section} />
+              <InfoField label="Sexe" value={student?.sexe === 'M' ? 'Masculin' : 'Féminin'} />
+              <InfoField label="Religion" value={student?.religion} />
+              <InfoField label="Nombre de présences" value={student?.nombre_presences?.toString()} />
+              <InfoField label="Nombre de présence total" value={student?.nombre_presences_total?.toString()} />
+            </CardSection>
+
+            <CardSection title="Adresse">
+              <InfoField label="Domicile" value={student?.domicile} />
+              <InfoField label="Quartier" value={student?.quartier} />
+              <InfoField label="Rue" value={student?.rue} />
+              <InfoField label="Lot" value={student?.lot} />
+            </CardSection>
+
+            {student?.religion?.toLowerCase() === "chrétien catholique" && (
+              <CardSection title="Informations religieuses">
+                <InfoField label="Communauté" value={student?.communaute} />
+                <InfoField label="Catéchumène" value={student?.est_catechumene ? "Oui" : "Non"} />
+
+                <div className="bg-sky-50/50 p-4 rounded-lg border border-sky-100 space-y-3">
+                  <InfoField label="Baptême" value={student?.est_bapteme ? "Oui" : "Non"} />
+                </div>
+
+                <div className="bg-sky-50/50 p-4 rounded-lg border border-sky-100 space-y-3">
+                  <InfoField label="1ère communion" value={student?.est_premiere_communion ? "Oui" : "Non"} />
+                  {student?.est_premiere_communion &&
+                    !!student?.annee_premiere_communion &&
+                    student.annee_premiere_communion !== '0' &&
+                    student.annee_premiere_communion !== 0 &&
+                    student.annee_premiere_communion !== null &&
+                    student.annee_premiere_communion !== undefined &&
+                    student.annee_premiere_communion !== '' && (
+                      <InfoField label="Année 1ère communion" value={student.annee_premiere_communion} />
+                    )}
+                </div>
+
+                <div className="bg-sky-50/50 p-4 rounded-lg border border-sky-100 space-y-3">
+                  <InfoField label="Confirmation" value={student?.est_confirmation ? "Oui" : "Non"} />
+                  {student?.est_confirmation &&
+                    !!student?.annee_confirmation &&
+                    student.annee_confirmation !== '0' &&
+                    student.annee_confirmation !== 0 &&
+                    student.annee_confirmation !== null &&
+                    student.annee_confirmation !== undefined &&
+                    student.annee_confirmation !== '' && (
+                      <InfoField label="Année confirmation" value={student.annee_confirmation} />
+                    )}
+                </div>
+              </CardSection>
+            )}
+
+            <CardSection title="Parents">
+              <div className="bg-blue-50/50 p-4 rounded-lg border border-blue-100 space-y-3">
+                <h4 className="font-semibold text-blue-700 flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                  Père
+                </h4>
+                <InfoField label="Nom du père" value={student?.nom_pere} />
+                <InfoField label="Profession du père" value={student?.profession_pere} />
+              </div>
+
+              <div className="bg-pink-50/50 p-4 rounded-lg border border-pink-100 space-y-3">
+                <h4 className="font-semibold text-pink-700 flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                  Mère
+                </h4>
+                <InfoField label="Nom de la mère" value={student?.nom_mere} />
+                <InfoField label="Profession de la mère" value={student?.profession_mere} />
+              </div>
+
+              <div className="bg-red-50/50 p-4 rounded-lg border border-red-100">
+                <InfoField label="Contact d'urgence" value={student?.personne_urgence} />
+              </div>
+            </CardSection>
+
+            <CardSection title="Tuteur / Tutrice">
+              <div className="bg-green-50/50 p-4 rounded-lg border border-green-100 space-y-3">
+                <h4 className="font-semibold text-green-700 flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                  Tuteur
+                </h4>
+                <InfoField label="Nom du tuteur" value={student?.nom_tuteur} />
+                <InfoField label="Prénom du tuteur" value={student?.prenom_tuteur} />
+                <InfoField label="Contact du tuteur" value={student?.contact_tuteur} />
+              </div>
+
+              <div className="bg-purple-50/50 p-4 rounded-lg border border-purple-100 space-y-3">
+                <h4 className="font-semibold text-purple-700 flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                  Tutrice
+                </h4>
+                <InfoField label="Nom de la tutrice" value={student?.nom_tutrice} />
+                <InfoField label="Prénom de la tutrice" value={student?.prenom_tutrice} />
+                <InfoField label="Contact de la tutrice" value={student?.contact_tutrice} />
+              </div>
+            </CardSection>
+
+            <CardSection title="Scolarité">
+              <div className="bg-amber-50/50 p-4 rounded-lg border border-amber-100 space-y-3">
+                <h4 className="font-semibold text-amber-700 flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                  </svg>
+                  Informations scolaires
+                </h4>
+                <InfoField label="École" value={student?.ecole} />
+                <InfoField label="Classe" value={student?.classe} />
+              </div>
+            </CardSection>
+
+            <CardSection title="Réalisations" full>
+              <div className="bg-gradient-to-r from-sky-50 to-blue-50 p-6 rounded-lg border border-sky-100 space-y-4">
+                <div className="flex items-center gap-2 mb-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                  </svg>
+                  <h4 className="font-bold text-sky-700 text-lg">Achievements & Portfolio</h4>
+                </div>
+                <InfoField label="Portfolio" value={student?.portfolio} />
+                <InfoField label="Réalisations" value={student?.realisation} />
+              </div>
+            </CardSection>
+          </div>
+        </div>
+
+        <DetailsPopupForm
+          isOpen={showForm}
+          onClose={() => setShowForm(false)}
+          formData={formData}
+          handleChange={handleChange}
+          handleSubmit={handleSubmit}
+          religion={student?.religion}
+        />
+      </div>
     </div>
   );
 }
 
-// ✅ Composants réutilisables
-const InfoField = ({ label, value }: { label: string; value?: string | number }) => (
-  <div className="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 transition">
-    <span className="text-sm font-medium text-gray-500">{label}</span>
-    <p className="text-base text-gray-800">{value || '-'}</p>
+interface CardSectionProps {
+  title: string;
+  children: React.ReactNode;
+  full?: boolean;
+}
+const CardSection: React.FC<CardSectionProps> = ({ title, children, full = false }) => (
+  <div className={`bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-sky-100 hover:shadow-xl transition-all duration-300 ${full ? 'md:col-span-2' : ''}`}>
+    <h3 className="text-lg font-bold text-sky-700 mb-4 flex items-center gap-2 pb-2 border-b border-sky-100">
+      <div className="w-2 h-2 bg-sky-500 rounded-full"></div>
+      {title}
+    </h3>
+    <div className="space-y-3">
+      {children}
+    </div>
   </div>
 );
 
-const CardSection = ({ title, children, full }: { title: string; children: React.ReactNode; full?: boolean }) => (
-  <div className={`${full ? "col-span-2" : ""} bg-gradient-to-r from-sky-50 via-white to-rose-50 p-4 rounded-xl shadow-sm`}>
-    <h2 className="text-lg font-semibold text-sky-600 mb-3">{title}</h2>
-    <div className="space-y-2">{children}</div>
+interface InfoFieldProps {
+  label: string;
+  value?: string | number;
+}
+const InfoField: React.FC<InfoFieldProps> = ({ label, value }) => (
+  <div className="flex flex-col space-y-1">
+    <span className="text-sm font-semibold text-sky-600">{label}</span>
+    <span className={`text-gray-800 ${value ? 'bg-sky-50 px-3 py-2 rounded-lg border border-sky-100' : 'text-gray-400 italic'}`}>
+      {value || 'Non renseigné'}
+    </span>
   </div>
 );
